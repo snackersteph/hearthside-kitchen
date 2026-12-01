@@ -49,6 +49,11 @@ export function observationStatusLabel(observation: Pick<Observation, "severity"
   return observation.status === "open" ? "Needs follow-up" : "Reviewed";
 }
 
+/** Surface only unresolved concerns; informational notes and reviewed concerns do not need action. */
+export function residentFollowUpCount(observations: Observation[], residentId: string): number {
+  return observations.filter((entry) => entry.residentId === residentId && entry.severity === "concern" && entry.status === "open").length;
+}
+
 /** Search current entries by their human-readable details, not internal IDs alone. */
 export function searchObservations(observations: Observation[], query: string): Observation[] {
   const needle = query.trim().toLocaleLowerCase();

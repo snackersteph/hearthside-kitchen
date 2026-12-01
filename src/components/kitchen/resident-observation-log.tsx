@@ -32,7 +32,7 @@ export function ResidentObservationLog({ residentId, observationId = null }: { r
   const actions = (entry: Observation) => <div className="flex flex-wrap items-center gap-2">
     {entry.severity === "concern" && entry.status === "open" && <Button size="sm" variant="outline" onClick={() => dispatch({ type: "reviewObservation", id: entry.id })}><Check />Mark reviewed</Button>}
     <Button size="sm" variant="ghost" onClick={() => setEditing(entry)} aria-label={`Edit observation from ${formatDate(entry.serviceDate)}`}><Pencil />Edit</Button>
-    <Button size="sm" variant="ghost" onClick={() => setHistoryId(entry.id)} aria-label={`View changes for observation from ${formatDate(entry.serviceDate)}`}><Clock3 />Changes</Button>
+    <Button size="sm" variant="ghost" onClick={() => setHistoryId(entry.id)} aria-label={`View change history for observation from ${formatDate(entry.serviceDate)}`} title="See saved edits and reviews for this entry"><Clock3 />Change history</Button>
   </div>;
   const table = (rows: Observation[]) => <div className="overflow-x-auto border-y"><table className="w-full text-left text-sm"><thead className="bg-muted/60"><tr>{["Date", "Meal", "Dish", "Reaction", "Status", "Actions"].map((heading) => <th key={heading} className="px-4 py-3 font-semibold">{heading}</th>)}</tr></thead><tbody className="divide-y">{rows.map((entry) => <tr key={entry.id}>
     <td className="whitespace-nowrap px-4 py-4">{formatDate(entry.serviceDate)}</td>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dishById, initialState } from "@/lib/kitchen/data";
-import { observationVersions, residentObservations, sameDayObservations, searchObservations } from "@/lib/kitchen/observations";
+import { observationVersions, residentFollowUpCount, residentObservations, sameDayObservations, searchObservations } from "@/lib/kitchen/observations";
 import { reducer } from "@/lib/kitchen/store";
 import type { Observation } from "@/lib/kitchen/types";
 
@@ -70,6 +70,21 @@ describe("resident observation history", () => {
     expect(reducer(logged, { type: "editObservation", ...base, dishId: "b-oatmeal" }, EDITED_AT)).toBe(logged);
     expect(reducer(logged, { type: "editObservation", ...base, id: "missing" }, EDITED_AT)).toBe(logged);
     expect(reducer(logged, { type: "editObservation", ...base }, EDITED_AT)).toBe(logged);
+  });
+});
+
+describe("resident follow-up visibility", () => {
+  it("counts only unresolved concerns for the selected resident", () => {
+    const entries = [
+      observation(),
+      observation({ id: "second-concern" }),
+      observation({ id: "reviewed-concern", status: "reviewed" }),
+      observation({ id: "open-note", severity: "note" }),
+      observation({ id: "other-resident", residentId: "R002" }),
+    ];
+    expect(residentFollowUpCount(entries, "R001")).toBe(2);
+    expect(residentFollowUpCount(entries, "R002")).toBe(1);
+    expect(residentFollowUpCount(entries, "R003")).toBe(0);
   });
 });
 

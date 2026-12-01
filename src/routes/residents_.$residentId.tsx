@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
 import { useKitchen } from "@/lib/kitchen/store";
 import { medicalConditions } from "@/lib/kitchen/resident-profile";
 import { residentMealHistory } from "@/lib/kitchen/resident-meal-history";
+import { residentFollowUpCount } from "@/lib/kitchen/observations";
 import { PageHeader } from "@/components/kitchen/app-shell";
 import { EditDialog, type ProfileSection } from "@/components/kitchen/resident-edit-dialog";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ function ResidentProfilePage() {
     : <Button asChild variant="ghost" className="mb-6"><Link to="/residents"><ArrowLeft />All residents</Link></Button>;
   if (!r) return <>{back}<PageHeader eyebrow="Residents" title="Resident not found" /></>;
   const profile = r.careProfile ?? {};
+  const followUps = residentFollowUpCount(state.observations ?? [], r.id);
   const priority = profile["Nutritional Priority"] ?? r.notes.split("\n").find((line) => line.startsWith("Nutritional priority:"))?.slice("Nutritional priority:".length).trim() ?? "Not specified";
   const sections: { title: ProfileSection; entries: string[][] }[] = [
     { title: "Basic information", entries: [["Resident ID", r.id], ["Age", String(r.age)], ["Gender", profile["Gender"] ?? "Not specified"], ["Room number", r.room], ["Mobility", profile["Mobility"] ?? "Not specified"], ["Eating assistance", profile["Eating Assistance"] ?? "Not specified"]] },
@@ -46,13 +48,16 @@ function ResidentProfilePage() {
     <div className="mb-8 flex flex-wrap items-center gap-6">
       <ResidentPhoto resident={r} large />
       <div className="min-w-0 flex-1 [&>div]:mb-0"><PageHeader eyebrow={`Resident ${r.id} · Room ${r.room}`} title={r.name}>
-        <AlertDialog>
-          <AlertDialogTrigger asChild><Button variant="destructive"><Trash2 />Delete resident</Button></AlertDialogTrigger>
-          <AlertDialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
-            <AlertDialogHeader><AlertDialogTitle>Delete {r.name}?</AlertDialogTitle><AlertDialogDescription>This will permanently remove their profile, photo, and saved meal choices. This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction asChild><Button variant="destructive" onClick={() => { dispatch({ type: "deleteResident", id: r.id }); void navigate({ to: "/residents" }); }}><Trash2 />Delete resident</Button></AlertDialogAction></AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <div className="flex flex-wrap items-center gap-2">
+          {followUps > 0 && <Link to="/residents/$residentId/observations" params={{ residentId: r.id }} search={approval ? { approval } : {}} aria-label={`View ${followUps} unresolved ${followUps === 1 ? "follow-up" : "follow-ups"} for ${r.name}`} className="inline-flex items-center gap-1.5 rounded-full bg-danger-soft px-3 py-1.5 text-xs font-semibold text-destructive hover:underline"><span className="size-1.5 rounded-full bg-destructive" />Needs follow-up{followUps > 1 ? ` (${followUps})` : ""}</Link>}
+          <AlertDialog>
+            <AlertDialogTrigger asChild><Button variant="destructive"><Trash2 />Delete resident</Button></AlertDialogTrigger>
+            <AlertDialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
+              <AlertDialogHeader><AlertDialogTitle>Delete {r.name}?</AlertDialogTitle><AlertDialogDescription>This will permanently remove their profile, photo, and saved meal choices. This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
+              <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction asChild><Button variant="destructive" onClick={() => { dispatch({ type: "deleteResident", id: r.id }); void navigate({ to: "/residents" }); }}><Trash2 />Delete resident</Button></AlertDialogAction></AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
       </PageHeader></div>
     </div>
     <div className="space-y-8">
