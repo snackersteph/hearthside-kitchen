@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, ChevronRight, Clock3, Pencil, Plus, Search } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Clock3, MoreHorizontal, Pencil, Plus, Search } from "lucide-react";
 import { useKitchen } from "@/lib/kitchen/store";
 import { dishById } from "@/lib/kitchen/data";
 import { observationStatusLabel, observationVersions, residentObservations, sameDayObservations, searchObservations } from "@/lib/kitchen/observations";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const formatDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 const formatTime = (timestamp: number) => new Date(timestamp).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
@@ -30,9 +31,12 @@ export function ResidentObservationLog({ residentId, observationId = null }: { r
 
   const status = (entry: Observation) => <span className={entry.severity === "concern" && entry.status === "open" ? "inline-flex rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-destructive" : "text-xs text-muted-foreground"}>{observationStatusLabel(entry)}</span>;
   const actions = (entry: Observation) => <div className="flex flex-wrap items-center gap-2">
-    {entry.severity === "concern" && entry.status === "open" && <Button size="sm" variant="outline" onClick={() => dispatch({ type: "reviewObservation", id: entry.id })}><Check />Mark reviewed</Button>}
+    {entry.severity === "concern" && entry.status === "open" && <Button size="sm" onClick={() => dispatch({ type: "reviewObservation", id: entry.id })}><Check />Mark reviewed</Button>}
     <Button size="sm" variant="ghost" onClick={() => setEditing(entry)} aria-label={`Edit observation from ${formatDate(entry.serviceDate)}`}><Pencil />Edit</Button>
-    <Button size="sm" variant="ghost" onClick={() => setHistoryId(entry.id)} aria-label={`View change history for observation from ${formatDate(entry.serviceDate)}`} title="See saved edits and reviews for this entry"><Clock3 />Change history</Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild><Button size="icon" variant="ghost" className="size-8 shrink-0" aria-label={`More actions for observation from ${formatDate(entry.serviceDate)}`} title="More observation actions"><MoreHorizontal /></Button></DropdownMenuTrigger>
+      <DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => setHistoryId(entry.id)}><Clock3 />Entry changes</DropdownMenuItem></DropdownMenuContent>
+    </DropdownMenu>
   </div>;
   const table = (rows: Observation[]) => <div className="overflow-x-auto border-y"><table className="w-full text-left text-sm"><thead className="bg-muted/60"><tr>{["Date", "Meal", "Dish", "Reaction", "Status", "Actions"].map((heading) => <th key={heading} className="px-4 py-3 font-semibold">{heading}</th>)}</tr></thead><tbody className="divide-y">{rows.map((entry) => <tr key={entry.id}>
     <td className="whitespace-nowrap px-4 py-4">{formatDate(entry.serviceDate)}</td>
@@ -40,7 +44,7 @@ export function ResidentObservationLog({ residentId, observationId = null }: { r
     <td className="min-w-40 px-4 py-4 font-medium">{dishById(entry.dishId).name}</td>
     <td className="min-w-52 px-4 py-4 whitespace-pre-wrap">{entry.reaction}</td>
     <td className="whitespace-nowrap px-4 py-4">{status(entry)}</td>
-    <td className="min-w-64 px-4 py-4">{actions(entry)}</td>
+    <td className="min-w-52 px-4 py-4">{actions(entry)}</td>
   </tr>)}</tbody></table></div>;
 
   return <section aria-label="Observation log">
@@ -84,8 +88,8 @@ function ObservationHistory({ observation, onClose }: { observation: Observation
   return <Dialog open onOpenChange={(open) => !open && onClose()}>
     <DialogContent className="max-w-2xl">
       <DialogHeader>
-        <DialogTitle>Entry change history</DialogTitle>
-        <DialogDescription>Logged {formatTime(observation.notedAt)}. Every edited or reviewed version is retained.</DialogDescription>
+        <DialogTitle>Entry changes</DialogTitle>
+        <DialogDescription>Logged {formatTime(observation.notedAt)} · {versions.length} saved {versions.length === 1 ? "version" : "versions"}</DialogDescription>
       </DialogHeader>
       <div className="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
         {versions.map((version, index) => <article key={`${version.savedAt}-${index}`} className="rounded-lg border bg-card p-4">

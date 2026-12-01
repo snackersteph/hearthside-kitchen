@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { useAccountData } from "@/lib/account";
 import { recipePhoto } from "@/lib/kitchen/recipe-photos";
 import { WeeklyWorkstreams } from "@/components/kitchen/weekly-workstreams";
+import { observationStatusLabel } from "@/lib/kitchen/observations";
 
 const CARD_ICONS = { approvals: ClipboardCheck, shortfalls: DiningOutlinedIcon, delivered: PackageCheck, incoming: Truck, profiles: UserRound } as const;
 
@@ -113,7 +114,7 @@ function CommandCenter() {
                     <div className="text-sm text-muted-foreground">{mainCount} on main · {alt} on approved alternatives</div>
                   </div>
                   <div className="pulse-service-status">
-                    {pend > 0 && <span className="rounded-full bg-agent-menu-soft px-2 py-0.5 text-agent-menu">{pend} pending swap</span>}
+                    {pend > 0 && <span className="rounded-full bg-danger-soft px-2 py-0.5 text-destructive">{pend} need approval</span>}
                     {bad > 0 && <span className="rounded-full bg-danger-soft px-2 py-0.5 text-destructive">{bad} unresolved</span>}
                     {!pend && !bad && <span className="rounded-full bg-success-soft px-2 py-0.5 text-success">All safe</span>}
                   </div>
@@ -143,8 +144,8 @@ function CommandCenter() {
               <div className="flex items-center gap-3 rounded-xl border border-success/35 bg-success-soft/45 p-5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"><CircleCheck className="h-5 w-5" /></span>
                 <div>
-                  <div className="font-semibold text-success">No reactions to review</div>
-                  <div className="text-sm text-muted-foreground">Every resident ate without incident. Reactions you log will appear here.</div>
+                  <div className="font-semibold text-success">No observations awaiting review</div>
+                  <div className="text-sm text-muted-foreground">No unreviewed observations are recorded.</div>
                 </div>
               </div>
             ) : (
@@ -159,7 +160,7 @@ function CommandCenter() {
                         <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                           {resident?.name ?? o.residentId}
                           <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", o.severity === "concern" ? "bg-danger-soft text-destructive" : "bg-muted text-muted-foreground")}>
-                            {o.severity === "concern" ? "Needs follow-up" : "Note only"}
+                            {observationStatusLabel(o)}
                           </span>
                         </div>
                         <div className="text-sm">{o.reaction}</div>

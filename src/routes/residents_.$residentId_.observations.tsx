@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, History } from "lucide-react";
+import { ArrowLeft, List } from "lucide-react";
 import { useKitchen } from "@/lib/kitchen/store";
 import { PageHeader } from "@/components/kitchen/app-shell";
 import { ResidentObservationLog } from "@/components/kitchen/resident-observation-log";
@@ -41,7 +41,7 @@ function ResidentObservationsPage() {
         <p className="mb-2 text-xs font-semibold uppercase text-primary">Resident {r.id} · Room {r.room}</p>
         <h1 className="text-3xl font-medium leading-tight text-foreground md:text-[38px] xl:text-[42px]">{observation ? "Observation" : "Observation log"} · {r.name}</h1>
       </div>
-      {observation && <Button asChild variant="outline" className="w-fit shrink-0"><Link to="/residents/$residentId/observations" params={{ residentId }} search={{ returnObservation: observation, ...(approval ? { approval } : {}), ...(from ? { from } : {}) }}><History />Resident history</Link></Button>}
+      {observation && <Button asChild variant="outline" className="w-fit shrink-0"><Link to="/residents/$residentId/observations" params={{ residentId }} search={{ returnObservation: observation, ...(approval ? { approval } : {}), ...(from ? { from } : {}) }}><List />All observations</Link></Button>}
     </div>
     <ResidentObservationLog key={observation ?? "full-log"} residentId={r.id} observationId={observation ?? null} />
   </>;
