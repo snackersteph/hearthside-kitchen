@@ -167,7 +167,7 @@ function ApprovalsPage() {
       Select all matching requests ({eligible.length})
     </label>
     <span className="text-sm text-muted-foreground" aria-live="polite">{selectedRequests.length} selected{selectedResidents > 0 ? ` · ${selectedResidents} resident meal${selectedResidents === 1 ? "" : "s"}` : ""}</span>
-    <div className="ml-auto flex gap-2">
+    <div className="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto">
       {selectedRequests.length > 0 && <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())}>Clear selection</Button>}
       <ApproveButton disabled={!selectedRequests.length} onClick={() => { setRememberBulk(false); setBulkOpen(true); }}>Approve selected ({selectedRequests.length})</ApproveButton>
     </div>
@@ -227,7 +227,7 @@ function ApprovalsPage() {
         </TabsContent>
         <TabsContent value="history" className="mt-6 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex gap-2" role="group" aria-label="History range">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="History range">
               {(["all", 7, 14, 30] as const).map((d) => <Button key={d} size="sm" variant={range === d ? "default" : "outline"} onClick={() => setRange(d)}>{d === 7 ? "Past week" : d === 14 ? "Past 2 weeks" : d === 30 ? "Past month" : "All time"}</Button>)}
             </div>
             {!kind && <div className="ml-auto flex gap-1 rounded-lg border bg-muted p-1" role="group" aria-label="History type">

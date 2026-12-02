@@ -101,7 +101,7 @@ const ACTIVITY_LABEL: Record<AgentActivity, { label: string; badge: string }> = 
 const WEEKLY_STATUS_LABEL: Record<WeeklyMenuStatus, string> = {
   "not-started": "Not Started",
   generating: "Generating",
-  "needs-review": "Needs Review",
+  "needs-review": "Needs approval",
   approved: "Approved",
 };
 

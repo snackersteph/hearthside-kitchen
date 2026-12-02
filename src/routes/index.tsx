@@ -114,7 +114,7 @@ function CommandCenter() {
                     <div className="text-sm text-muted-foreground">{mainCount} on main · {alt} on approved alternatives</div>
                   </div>
                   <div className="pulse-service-status">
-                    {pend > 0 && <span className="rounded-full bg-danger-soft px-2 py-0.5 text-destructive">{pend} need approval</span>}
+                    {pend > 0 && <span className="rounded-full bg-danger-soft px-2 py-0.5 text-destructive">Needs approval ({pend})</span>}
                     {bad > 0 && <span className="rounded-full bg-danger-soft px-2 py-0.5 text-destructive">{bad} unresolved</span>}
                     {!pend && !bad && <span className="rounded-full bg-success-soft px-2 py-0.5 text-success">All safe</span>}
                   </div>
@@ -144,8 +144,8 @@ function CommandCenter() {
               <div className="flex items-center gap-3 rounded-xl border border-success/35 bg-success-soft/45 p-5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"><CircleCheck className="h-5 w-5" /></span>
                 <div>
-                  <div className="font-semibold text-success">No observations awaiting review</div>
-                  <div className="text-sm text-muted-foreground">No unreviewed observations are recorded.</div>
+                  <div className="font-semibold text-success">All observations reviewed</div>
+                  <div className="text-sm text-muted-foreground">No outstanding follow-ups or notes.</div>
                 </div>
               </div>
             ) : (

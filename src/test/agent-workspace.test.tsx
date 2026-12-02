@@ -10,6 +10,7 @@ import { MEALS, type KitchenState } from "@/lib/kitchen/types";
 // Links need a router; the workspace only renders them, so plain anchors are enough here.
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tanstack/react-router")>()),
+  useSearch: () => ({}),
   Link: ({ children, className, to, search, "aria-label": label }: { children: ReactNode; className?: string; to?: string; search?: unknown; "aria-label"?: string }) => (
     <a className={className} aria-label={label} data-to={to} data-search={search === undefined ? undefined : JSON.stringify(search)}>{children}</a>
   ),
@@ -67,7 +68,7 @@ describe("Agent Workspace", () => {
     expect((screen.getByRole("button", { name: /Generating… step 1 of 6/ }) as HTMLButtonElement).disabled).toBe(true);
 
     await runAllSteps();
-    expect(screen.getByLabelText("Menu approval status: Needs Review")).toBeTruthy();
+    expect(savedState().weeklyPlans?.find((plan) => plan.startDate === "2026-11-23")?.menuStatus).toBe("needs-review");
     expect(screen.getByText(/Stage 1 — Dietary Requirements Shared/)).toBeTruthy();
     expect(screen.getByText(/Stage 5 — Manager Review/)).toBeTruthy();
     expect(within(section("Weekly meal coverage")).getByText(/21 of 21 meals planned · \d+ of 20 residents/)).toBeTruthy();

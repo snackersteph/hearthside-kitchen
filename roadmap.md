@@ -8,6 +8,6 @@
 - [x] Reorganize observation actions and use consistent follow-up status labels.
 - [x] Return from full resident history to the selected observation and remove redundant heading dividers; verify navigation and layout.
 - [x] Clarify entry change history and surface unresolved follow-ups on resident lists and profiles; test and verify navigation.
-- [ ] Standardize approval, follow-up and acknowledgment labels without changing decisions.
-- [ ] Clarify observation navigation and place entry changes in a secondary menu.
-- [ ] Verify populated review flows, mobile layout and existing behavior tests.
+- [x] Standardize approval, follow-up and acknowledgment labels without changing decisions.
+- [x] Clarify observation navigation and place entry changes in a secondary menu.
+- [x] Verify populated review flows, mobile layout and existing behavior tests.

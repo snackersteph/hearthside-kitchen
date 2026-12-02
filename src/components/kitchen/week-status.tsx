@@ -49,7 +49,7 @@ export function WeekStatusBadge({
       )}
     >
       <style.icon className="size-3 shrink-0" />
-      {WEEK_STATUS_LABEL[info.status]}
+      {info.status === "needs-review" ? "Needs approval" : WEEK_STATUS_LABEL[info.status]}
       {overdue && (
         <span
           className={cn(

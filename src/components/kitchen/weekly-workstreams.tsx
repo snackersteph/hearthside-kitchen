@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 const PURCHASING_LABEL = {
   "not-started": "Not started",
   draft: "Draft",
-  "needs-review": "Needs review",
+  "needs-review": "Needs approval",
   approved: "Approved",
 } as const;
 
@@ -168,7 +168,7 @@ export function WeeklyWorkstreams() {
           {service.served} of {service.served + service.remaining}
         </Fact>
         <Fact label="Today and ahead">
-          {service.remainingApproved} of {service.remaining} signed off
+          {service.remainingApproved} of {service.remaining} approved
         </Fact>
         <div className="pt-1">
           {(!emergency || emergency.approvedAt || service.alerts.length > 0) && <AlertList alerts={service.alerts} />}
@@ -196,7 +196,7 @@ export function WeeklyWorkstreams() {
           {purchasing.menuApproved ? (
             <span className="text-success">Approved</span>
           ) : (
-            <span className="text-warning">Not approved</span>
+            <span className="text-warning">Needs approval</span>
           )}
         </Fact>
         <Fact label="Weekly purchasing">{PURCHASING_LABEL[purchasing.purchasingStatus]}</Fact>

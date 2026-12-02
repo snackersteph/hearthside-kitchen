@@ -5,6 +5,18 @@ import type { ActionCard } from "@/lib/kitchen/overview";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+const ACTION_STATUS = {
+  approvals: "Needs approval",
+  shortfalls: "Stock needed",
+  delivered: "Needs confirmation",
+  incoming: "Awaiting delivery",
+  profiles: "Needs acknowledgment",
+} as const;
+const COMPLETE_STATUS = {
+  approvals: "All requests approved",
+  profiles: "All updates acknowledged",
+} as const;
+
 /** One compact Kitchen Pulse card, with its status stacked below the count on wider screens. */
 export function ActionCardTile({ card, icon: Icon, reviewLabel, onReview }: { card: ActionCard; icon: ComponentType<{ className?: string }>; reviewLabel?: string | undefined; onReview?: (() => void) | undefined }) {
   const clear = card.value === 0;
@@ -24,12 +36,12 @@ export function ActionCardTile({ card, icon: Icon, reviewLabel, onReview }: { ca
         {clear ? (
           <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">
             <CircleCheck className="h-3 w-3" />
-            {card.clearLabel}
+            {card.id === "approvals" || card.id === "profiles" ? COMPLETE_STATUS[card.id] : card.clearLabel}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-primary/12 px-2 py-0.5 text-xs font-semibold text-primary">
             <TriangleAlert className="h-3 w-3" />
-            Action needed
+            {ACTION_STATUS[card.id]}
           </span>
         )}
       </div>

@@ -50,12 +50,12 @@ export function ResidentObservationLog({ residentId, observationId = null }: { r
   return <section aria-label="Observation log">
     {observationId ? selected ? <>
       <article aria-label="Selected observation" className="py-5">
-        <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
+        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0"><p className="mb-1 text-sm text-muted-foreground">{formatDate(selected.serviceDate)} · {MEAL_LABEL[selected.meal]}</p><h2 className="text-xl font-semibold">{dishById(selected.dishId).name}</h2></div>
           {status(selected)}
         </div>
         <p className="mb-5 whitespace-pre-wrap text-base leading-relaxed">{selected.reaction}</p>
-        <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
           {actions(selected)}<p className="text-xs text-muted-foreground">Logged {formatTime(selected.notedAt)}</p>
         </div>
       </article>

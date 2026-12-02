@@ -40,10 +40,10 @@ function ProfileUpdates() {
     .sort((a, b) => b.notedAt - a.notedAt);
   return <>
     <BoardReturn />
-    {from === "residents" && <Button asChild variant="ghost" className="mb-5"><Link to="/residents"><ArrowLeft />Residents</Link></Button>}
-    {!observationIds && <div className="mb-6 flex flex-wrap gap-2 border-b pb-4">
-      <Button variant={view === "open" ? "default" : "outline"} onClick={() => setView("open")}>Needs acknowledgment ({(state.profileUpdates ?? []).filter((u) => u.review === "open").length})</Button>
-      <Button variant={view === "seen" ? "default" : "outline"} onClick={() => setView("seen")}>Acknowledged</Button>
+    {from === "residents" && <Button asChild variant="ghost" className="mb-5"><Link to="/residents"><ArrowLeft />Back to residents</Link></Button>}
+    {!observationIds && <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Profile update status">
+      <Button aria-pressed={view === "open"} variant={view === "open" ? "default" : "outline"} onClick={() => setView("open")}>Needs acknowledgment ({(state.profileUpdates ?? []).filter((u) => u.review === "open").length})</Button>
+      <Button aria-pressed={view === "seen"} variant={view === "seen" ? "default" : "outline"} onClick={() => setView("seen")}>Acknowledged</Button>
     </div>}
     {(openReactions.length > 0 || observationIds) && <section id="meal-reactions" aria-label="Meal reactions needing follow-up" className="mb-8 scroll-mt-6">
       <h2 className="mb-3 text-lg font-semibold">Meal reactions needing follow-up ({openReactions.length})</h2>
