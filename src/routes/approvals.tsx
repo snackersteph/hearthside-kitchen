@@ -185,7 +185,21 @@ function ApprovalsPage() {
       {!origin && fromInventory && <Button asChild variant="ghost" size="sm" className="mb-5"><Link to="/inventory" search={{ view: fromInventory }}><ArrowLeft />Back to inventory</Link></Button>}
       <BoardReturn />
       <PageHeader title={kind === "purchase" ? "Purchase Orders" : "Approval Center"} />
-      <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Service week">
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+          {kind !== "purchase" && <TabsTrigger value="pending">Meals to approve ({residentApprovalCount(reviews)})</TabsTrigger>}
+          {kind !== "substitution" && <TabsTrigger value="orders">Orders to approve ({weeklyCount})</TabsTrigger>}
+          <TabsTrigger value="history">Approval history ({history.length})</TabsTrigger>
+        </TabsList>
+      <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Approval filters">
+        {tab === "history" && <>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="History range">
+            {(["all", 7, 14, 30] as const).map((d) => <Button key={d} size="sm" variant={range === d ? "default" : "outline"} aria-pressed={range === d} onClick={() => setRange(d)}>{d === 7 ? "Past week" : d === 14 ? "Past 2 weeks" : d === 30 ? "Past month" : "All time"}</Button>)}
+          </div>
+          {!kind && <div className="flex gap-1 rounded-lg border bg-muted p-1" role="group" aria-label="History type">
+            {([["all", "All"], ["substitution", "Meals"], ["purchase", "Orders"]] as const).map(([k, l]) => <Button key={k} size="sm" variant={historyKind === k ? "default" : "ghost"} onClick={() => setHistoryKind(k)}>{l}</Button>)}
+          </div>}
+        </>}
         {tab !== "history" && <Button size="sm" variant={!weekStart ? "default" : "outline"} aria-pressed={!weekStart} onClick={() => navigate({ search: (prev) => { const { week: _week, ...rest } = prev; return rest; } })}>All weeks</Button>}
         {tab !== "history" && WEEK_FILTERS.map((w) => {
           const start = weekFilterStart(w.value);
@@ -199,13 +213,7 @@ function ApprovalsPage() {
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search residents, dishes, vendors…" aria-label="Search approvals" className="pl-9" />
         </div>
       </div>
-      {tab !== "history" && date && <div className="mb-4 flex items-center gap-3 text-sm font-semibold">{date}{meal && ` · ${MEAL_LABEL[meal]}`}<Button size="sm" variant="ghost" onClick={() => navigate({ search: { ...(kind ? { kind } : {}), ...(week ? { week } : {}) } })}>All dates</Button></div>}
-      <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
-          {kind !== "purchase" && <TabsTrigger value="pending">Meals to approve ({residentApprovalCount(reviews)})</TabsTrigger>}
-          {kind !== "substitution" && <TabsTrigger value="orders">Orders to approve ({weeklyCount})</TabsTrigger>}
-          <TabsTrigger value="history">Approval history ({history.length})</TabsTrigger>
-        </TabsList>
+      {tab !== "history" && date && <div className="mt-4 flex items-center gap-3 text-sm font-semibold">{date}{meal && ` · ${MEAL_LABEL[meal]}`}<Button size="sm" variant="ghost" onClick={() => navigate({ search: { ...(kind ? { kind } : {}), ...(week ? { week } : {}) } })}>All dates</Button></div>}
         <TabsContent value="pending" className="mt-6 space-y-3">
           {bulkToolbar}
           {reviews.length === 0 ? (dashboardWeek
@@ -226,14 +234,6 @@ function ApprovalsPage() {
           {!weeklyShown.length && <Empty text="No purchase requests awaiting approval." />}
         </TabsContent>
         <TabsContent value="history" className="mt-6 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex flex-wrap gap-2" role="group" aria-label="History range">
-              {(["all", 7, 14, 30] as const).map((d) => <Button key={d} size="sm" variant={range === d ? "default" : "outline"} onClick={() => setRange(d)}>{d === 7 ? "Past week" : d === 14 ? "Past 2 weeks" : d === 30 ? "Past month" : "All time"}</Button>)}
-            </div>
-            {!kind && <div className="ml-auto flex gap-1 rounded-lg border bg-muted p-1" role="group" aria-label="History type">
-              {([["all", "All"], ["substitution", "Meals"], ["purchase", "Orders"]] as const).map(([k, l]) => <Button key={k} size="sm" variant={historyKind === k ? "default" : "ghost"} onClick={() => setHistoryKind(k)}>{l}</Button>)}
-            </div>}
-          </div>
           {history.length === 0 ? <Empty text={range === "all" ? "No recorded decisions match these filters." : "No recorded decisions in this period. Select All time to see older history."} /> : (
             <ul className="divide-y rounded-xl border bg-card shadow-soft">
               {history.slice(0, limit("history")).map((h) => (
