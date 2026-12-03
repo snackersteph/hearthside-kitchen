@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/kitchen/empty-state";
 import { BoardReturn, boardReturnSearch } from "@/components/kitchen/board-return";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useKitchen, useWeeklyPurchasing } from "@/lib/kitchen/store";
@@ -136,8 +137,10 @@ function InventoryPage() {
           </tbody>
         </table>
       </div></section>; })}
-      {view === "alerts" && !alertRows.length && <p className="border-y py-8 text-center text-muted-foreground">No stock alerts for this forecast period.</p>}
-      {!rows.length && <p className="border-y py-8 text-center text-muted-foreground">No ingredients found.</p>}
+      {view === "alerts" && !alertRows.length && rows.length > 0 && <EmptyState tone="clear" title="No stock alerts" description="Current stock and incoming orders cover every planned meal in this forecast period." />}
+      {!rows.length && (query.trim()
+        ? <EmptyState title={`No ingredients match “${query.trim()}”`} description="Your search is hiding the ingredient list."><Button size="sm" variant="outline" onClick={() => setQuery("")}>Clear search</Button></EmptyState>
+        : <EmptyState title="No ingredients yet" description="Add ingredients so stock can be compared with planned meals." />)}
       <p className="mt-3 text-xs text-muted-foreground">Estimate from the sample rotating menu, including dietary alternatives. Today's consumption is included. Incoming stock counts only from its expected delivery date; available stock changes when a delivery is received.</p>
       </>}
       {ordering && <StockOrderDialog ingredient={ordering} demand={forecast?.demand[ordering.id] ?? 0} shortageDate={forecast?.firstShortDate[ordering.id]} onClose={() => setOrdering(null)} />}

@@ -1,3 +1,4 @@
+import { ObservationFollowUpButton } from "./observation-follow-up";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { BoardReturn } from "@/components/kitchen/board-return";
@@ -968,9 +969,7 @@ function ManagerDecisions({
                                       <span className="font-semibold">{resident?.name ?? o.residentId}</span>
                                       {" · "}{dishById(o.dishId)?.name ?? o.dishId}{" · "}{o.reaction}
                                     </span>
-                                    <Button variant="outline" size="sm" className="h-7" onClick={() => dispatch({ type: "reviewObservation", id })}>
-                                      Mark reviewed
-                                    </Button>
+                                    <ObservationFollowUpButton observation={o} className="h-7" />
                                   </li>
                                 );
                               })}

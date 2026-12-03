@@ -56,7 +56,7 @@ function DatedMenuPage() {
     <BoardReturn />
     {serviceWeek && <Button asChild variant="ghost" size="sm" className="mb-5"><Link to="/service-menu" search={{ week: serviceWeek, ...(fromBoard ? { fromBoard } : {}) }}><ArrowLeft />Back to weekly menu</Link></Button>}
     <PageHeader eyebrow="Daily Menu" title="Date unavailable" />
-    <Button asChild variant="outline"><Link to="/menu"><ArrowLeft />Back to dates</Link></Button>
+    <Button asChild variant="ghost" size="sm"><Link to="/menu"><ArrowLeft />Back to dates</Link></Button>
   </>;
   const offset = differenceInCalendarDays(selected, reference);
   const minOffset = differenceInCalendarDays(addMonths(reference, -6), reference);
@@ -65,7 +65,7 @@ function DatedMenuPage() {
     <BoardReturn />
     {serviceWeek && <Button asChild variant="ghost" size="sm" className="mb-5"><Link to="/service-menu" search={{ week: serviceWeek, ...(fromBoard ? { fromBoard } : {}) }}><ArrowLeft />Back to weekly menu</Link></Button>}
     <PageHeader eyebrow="Daily Menu" title="Date outside the current menu" />
-    <Button asChild variant="outline"><Link to="/menu"><ArrowLeft />Back to dates</Link></Button>
+    <Button asChild variant="ghost" size="sm"><Link to="/menu"><ArrowLeft />Back to dates</Link></Button>
   </>;
   const status = alternativeOverview(state, reference, [date])[0];
   if (offset > 0 && isMenuCleared(state, date)) return <>

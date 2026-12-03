@@ -145,7 +145,7 @@ export function WeeklyPurchasingPanel({
           {plan.orders.length > 0 && (
             <Tag>
               <Truck className="mr-1 inline size-3" />
-              {onTheWay} on the way · {received} received
+              {onTheWay} ordered · {received} received
             </Tag>
           )}
         </div>

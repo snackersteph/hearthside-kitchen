@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/kitchen/empty-state";
 import { BoardReturn, boardReturnSearch } from "@/components/kitchen/board-return";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -218,7 +219,9 @@ function ApprovalsPage() {
           {bulkToolbar}
           {reviews.length === 0 ? (dashboardWeek
             ? <div className="rounded-xl border border-dashed bg-card p-10 text-center"><Button asChild><Link to="/dashboard" search={{ week: dashboardWeek }}><ArrowLeft />Return to Agent Dashboard</Link></Button></div>
-            : <Empty text="No alternatives awaiting approval." />) : <>
+            : (q || date
+              ? <EmptyState title="No meals to approve match this view" description="Your search or date filter is hiding other requests.">{q && <Button size="sm" variant="outline" onClick={() => setQuery("")}>Clear search</Button>}</EmptyState>
+              : <EmptyState tone="clear" title="No meals need approval" description="Resident alternatives appear here when a planned meal conflicts with someone's food requirements."><Button asChild size="sm" variant="outline"><Link to="/menu">Open calendar</Link></Button></EmptyState>)) : <>
             <p className="text-sm text-muted-foreground">Most urgent first</p>
             {reviews.slice(0, limit("pending")).map((p) => <ProposalCard key={p.id} p={p} onApprove={setApprovalRequest} {...selectionProps(p)} />)}
             {more("pending", reviews.length)}
@@ -231,10 +234,14 @@ function ApprovalsPage() {
             {w.rejected.map((p) => <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground"><span>Rejected: {p.vendor} · {p.lines.length} item{p.lines.length === 1 ? "" : "s"} · ${p.total.toFixed(2)}</span><Button variant="outline" size="sm" onClick={() => { const decision = state.history.find((h) => h.kind === "purchase" && h.proposalId === p.id && h.status === "rejected"); if (decision) setViewingDecision({ ...decision, purchaseDetails: decision.purchaseDetails ?? p }); }}><Eye />View</Button></div>)}
             {w.state === "ready-to-confirm" && <ConfirmWeeklyPurchasing weekId={w.weekId} title={`service week ${weekRange(w.startDate, w.endDate)}`} rejected={w.rejected.length} />}
           </WeeklyPurchasingPanel>)}
-          {!weeklyShown.length && <Empty text="No purchase requests awaiting approval." />}
+          {!weeklyShown.length && <EmptyState tone="clear" title="No orders need approval" description="Purchase requests are drafted once a service week's menu is approved. Approved orders continue in Inventory."><Button asChild size="sm" variant="outline"><Link to="/inventory" search={{ view: "incoming" }}>View incoming orders</Link></Button></EmptyState>}
         </TabsContent>
         <TabsContent value="history" className="mt-6 space-y-3">
-          {history.length === 0 ? <Empty text={range === "all" ? "No recorded decisions match these filters." : "No recorded decisions in this period. Select All time to see older history."} /> : (
+          {history.length === 0 ? (q
+            ? <EmptyState title="No decisions match your search" description="Your search is hiding recorded approvals and rejections."><Button size="sm" variant="outline" onClick={() => setQuery("")}>Clear search</Button></EmptyState>
+            : range === "all"
+              ? <EmptyState title="No decisions recorded yet" description="Approved and rejected meals and orders are kept here once staff decide on them." />
+              : <EmptyState title="No decisions in this period" description="Periods use the time a request was approved or rejected, not its service week."><Button size="sm" variant="outline" onClick={() => setRange("all")}>Show all time</Button></EmptyState>) : (
             <ul className="divide-y rounded-xl border bg-card shadow-soft">
               {history.slice(0, limit("history")).map((h) => (
                 <li key={h.proposalId + h.at} className="flex flex-wrap items-center gap-3 px-5 py-4 text-sm">
@@ -263,7 +270,6 @@ function ApprovalsPage() {
   );
 }
 
-const Empty = ({ text }: { text: string }) => <div className="rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground">{text}</div>;
 
 /** One consistent approve button everywhere: always the same vivid green, even when blocked. */
 function ApproveButton({ disabled, reason, onClick, children }: { disabled?: boolean; reason?: string | undefined; onClick: () => void; children?: ReactNode }) {

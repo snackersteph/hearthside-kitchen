@@ -49,3 +49,17 @@ export function vendorDestination(vendor: string) {
     ? { url, label: "Open vendor website / app" }
     : { url: `https://www.google.com/search?q=${encodeURIComponent(`${vendor} food supplier official website`)}`, label: "Find vendor website" };
 }
+
+export type OrderProgress = "awaiting-approval" | "ordered" | "awaiting-delivery" | "received";
+export const ORDER_PROGRESS_LABEL: Record<OrderProgress, string> = {
+  "awaiting-approval": "Awaiting approval",
+  ordered: "Ordered",
+  "awaiting-delivery": "Awaiting delivery",
+  received: "Received",
+};
+
+/** One vocabulary for an approved order: ordered until its delivery date, awaiting delivery until staff confirm receipt. */
+export function orderProgress(order: Pick<PurchaseOrder, "status" | "deliveryDate">, today: string): OrderProgress {
+  if (order.status === "received") return "received";
+  return order.deliveryDate <= today ? "awaiting-delivery" : "ordered";
+}

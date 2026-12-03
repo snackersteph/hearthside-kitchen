@@ -3,7 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { ExternalLink, Eye, PackageCheck, Truck, MessageSquareWarning, RefreshCw, PackageX, MoreHorizontal, Trash2 } from "lucide-react";
 import { useKitchen } from "@/lib/kitchen/store";
 import { dateKey } from "@/lib/kitchen/schedule";
-import { groupIncomingOrders, vendorDestination, type VendorOrder } from "@/lib/kitchen/order-display";
+import { groupIncomingOrders, ORDER_PROGRESS_LABEL, orderProgress, vendorDestination, type VendorOrder } from "@/lib/kitchen/order-display";
+import { OrderProgressBadge, OrderProgressSteps } from "./order-progress";
+import { EmptyState } from "./empty-state";
 import type { PurchaseOrder } from "@/lib/kitchen/types";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
@@ -27,17 +29,20 @@ export function InventoryOrders({ mode }: { mode: "delivered" | "incoming" }) {
   const [vendorAction, setVendorAction] = useState<string | null>(null);
   const [receiving, setReceiving] = useState<PurchaseOrder | null>(null);
   const [deleting, setDeleting] = useState<PurchaseOrder | null>(null);
+  const today = dateKey(new Date());
   const orders: VendorOrder[] = mode === "incoming"
     ? groupIncomingOrders(state.orders ?? [])
-    : (state.orders ?? []).filter((order) => order.status === "received" || order.deliveryDate <= dateKey(new Date()))
+    : (state.orders ?? []).filter((order) => order.status === "received" || order.deliveryDate <= today)
       .sort((a, b) => (a.status === "incoming" ? 0 : 1) - (b.status === "incoming" ? 0 : 1) || b.deliveryDate.localeCompare(a.deliveryDate))
       .map((order) => ({ ...order, sourceOrders: [order] }));
   return <section aria-label={mode === "incoming" ? "Incoming orders" : "Delivered orders"}>
     <h2 className="mb-4 flex items-center gap-2 font-display text-xl font-semibold">{mode === "incoming" ? <Truck className="h-5 w-5" /> : <PackageCheck className="h-5 w-5" />}{mode === "incoming" ? "Incoming orders" : "Delivered orders"}</h2>
-    {!orders.length ? <p className="border-y py-8 text-center text-muted-foreground">{mode === "incoming" ? "No incoming orders." : "No deliveries due or confirmed yet."}</p> : <div className="divide-y border-y">{orders.map((order) => <div key={order.id} className="flex flex-wrap items-center gap-4 py-5">
+    {!orders.length ? (mode === "incoming"
+      ? <EmptyState title="No orders on the way" description="Orders appear here once a purchase request is approved. Nothing is waiting on a vendor right now."><Button asChild size="sm" variant="outline"><Link to="/approvals" search={{ kind: "purchase" }}>Review orders to approve</Link></Button></EmptyState>
+      : <EmptyState title="No deliveries to confirm" description="Orders move here on their delivery date. Confirming one adds its ingredients to food stock."><Button asChild size="sm" variant="outline"><Link to="/inventory" search={{ view: "incoming" }}>View incoming orders</Link></Button></EmptyState>) : <div className="divide-y border-y">{orders.map((order) => <div key={order.id} className="flex flex-wrap items-center gap-4 py-5">
       <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
-        <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold"><VendorLink name={order.vendor} order={order.id} source="inventory" view={mode} /></h3><span className={order.status === "received" ? "text-xs text-success" : "text-xs text-warning"}>{order.status === "received" ? "Delivery confirmed" : mode === "delivered" ? "Awaiting delivery confirmation" : "Incoming"}</span></div>
-        <p className="mt-1 text-sm text-muted-foreground">Expected {deliveryLabel(order)}{order.receivedAt ? ` · Confirmed ${new Date(order.receivedAt).toLocaleDateString()}` : ""}</p>
+        <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold"><VendorLink name={order.vendor} order={order.id} source="inventory" view={mode} /></h3><OrderProgressBadge progress={orderProgress(order, today)} /></div>
+        <p className="mt-1 text-sm text-muted-foreground">Expected {deliveryLabel(order)}{order.receivedAt ? ` · Received ${new Date(order.receivedAt).toLocaleDateString()}` : order.status === "incoming" && order.deliveryDate <= today ? " · Confirm when it arrives to add it to food stock" : ""}</p>
         <p className="mt-2 text-sm">{order.lines.map((line) => { const ingredient = state.ingredients.find((item) => item.id === line.ingredientId); return `${ingredient?.name ?? line.ingredientId}: ${line.qty} ${ingredient?.unit ?? ""}`; }).join(" · ")}</p>
         {mode === "delivered" && <Button variant="outline" className="mt-3" onClick={() => { setVendorAction(null); setViewing(order); }}><Eye />View</Button>}
       </div>
@@ -51,12 +56,14 @@ export function InventoryOrders({ mode }: { mode: "delivered" | "incoming" }) {
 
 function OrderDetails({ order, mode, action, onClose }: { order: VendorOrder; mode: "incoming" | "delivered"; action: string | null; onClose: () => void }) {
   const { state } = useKitchen();
+  const status = ORDER_PROGRESS_LABEL[orderProgress(order, dateKey(new Date()))];
   const contact = findVendor(state, order.vendor);
   const destination = contact?.website ? { url: contact.website, label: "Contact vendor" } : vendorDestination(order.vendor);
   const total = order.lines.reduce((sum, line) => sum + line.qty * (state.ingredients.find((item) => item.id === line.ingredientId)?.unitCost ?? 0), 0);
   return <Dialog open onOpenChange={(open) => !open && onClose()}><DialogContent className="max-h-[90vh] max-w-[calc(100%-2rem)] overflow-y-auto sm:max-w-2xl">
-    <DialogHeader><DialogTitle>{action ?? "Order details"}</DialogTitle><DialogDescription>{order.vendor} · {order.status === "incoming" ? "Incoming" : "Delivered"}{action ? " · Not sent to vendor" : ""}</DialogDescription></DialogHeader>
+    <DialogHeader><DialogTitle>{action ?? "Order details"}</DialogTitle><DialogDescription>{order.vendor} · {status}{action ? " · Not sent to vendor" : ""}</DialogDescription></DialogHeader>
     <div className="space-y-5">
+      <OrderProgressSteps status={status} />
       <dl className="grid gap-4 sm:grid-cols-2"><div><dt className="text-sm text-muted-foreground">Vendor</dt><dd className="font-semibold"><VendorLink name={order.vendor} order={order.id} source="inventory" view={mode} /></dd></div><div><dt className="text-sm text-muted-foreground">Expected delivery</dt><dd className="text-sm font-medium">{deliveryLabel(order)}</dd></div></dl>
       <div className="overflow-x-auto border-y"><table className="w-full text-sm"><thead className="text-left text-xs text-muted-foreground"><tr><th className="py-3 pr-4">Ingredient</th><th className="py-3 pr-4 text-right">Quantity</th><th className="py-3 pr-4">Expected</th><th className="py-3 text-right">Est. cost</th></tr></thead><tbody className="divide-y">{order.lines.map((line) => {
         const ingredient = state.ingredients.find((item) => item.id === line.ingredientId);

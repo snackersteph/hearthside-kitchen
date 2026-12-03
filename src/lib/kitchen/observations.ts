@@ -1,7 +1,7 @@
 import { dishById } from "./data";
 import type { Observation, ObservationVersion } from "./types";
 
-type ObservationChanges = Partial<Pick<Observation, "serviceDate" | "meal" | "dishId" | "reaction" | "severity" | "status">>;
+type ObservationChanges = Partial<Pick<Observation, "serviceDate" | "meal" | "dishId" | "reaction" | "severity" | "status" | "assignee" | "dueDate" | "resolution">>;
 
 /** An entry link never expands to unrelated entries or another resident's log. */
 export function residentObservations(observations: Observation[], residentId: string, observationId: string | null = null): Observation[] {
@@ -26,6 +26,9 @@ export function observationVersion(observation: Observation): ObservationVersion
     reaction: observation.reaction,
     severity: observation.severity,
     status: observation.status,
+    ...(observation.assignee ? { assignee: observation.assignee } : {}),
+    ...(observation.dueDate ? { dueDate: observation.dueDate } : {}),
+    ...(observation.resolution ? { resolution: observation.resolution } : {}),
   };
 }
 
@@ -44,9 +47,24 @@ export function observationVersions(observation: Observation): ObservationVersio
   return [observationVersion(observation), ...(observation.history ?? []).slice().reverse()];
 }
 
-export function observationStatusLabel(observation: Pick<Observation, "severity" | "status">): string {
+/** A concern reads "Resolved" only when staff recorded what was done; older reviews stay "Reviewed". */
+export function observationStatusLabel(observation: Pick<Observation, "severity" | "status" | "resolution">): string {
   if (observation.severity === "note") return observation.status === "reviewed" ? "Note · reviewed" : "Note only";
-  return observation.status === "open" ? "Needs follow-up" : "Reviewed";
+  if (observation.status === "open") return "Needs follow-up";
+  return observation.resolution ? "Resolved" : "Reviewed";
+}
+
+export const needsFollowUp = (observation: Pick<Observation, "severity" | "status">) => observation.severity === "concern" && observation.status === "open";
+
+const shortDate = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+/** Who owns an unresolved concern and when it is due; overdue once the due date has passed. */
+export function followUpPlan(observation: Pick<Observation, "severity" | "status" | "assignee" | "dueDate">, today: string): { text: string; overdue: boolean } | null {
+  if (!needsFollowUp(observation)) return null;
+  const overdue = Boolean(observation.dueDate && observation.dueDate < today);
+  const owner = observation.assignee ? `Assigned to ${observation.assignee}` : "Unassigned";
+  const due = observation.dueDate ? `${overdue ? "overdue since" : "due"} ${shortDate(observation.dueDate)}` : "no due date";
+  return { text: `${owner} · ${due}`, overdue };
 }
 
 /** Surface only unresolved concerns; informational notes and reviewed concerns do not need action. */
@@ -69,6 +87,8 @@ export function searchObservations(observations: Observation[], query: string): 
       observation.reaction,
       observation.severity,
       observation.status,
+      observation.assignee ?? "",
+      observation.resolution ?? "",
       observationStatusLabel(observation),
     ].join(" ").toLocaleLowerCase();
     return haystack.includes(needle);

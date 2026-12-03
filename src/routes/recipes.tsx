@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/kitchen/empty-state";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, ChevronDown, Pencil, Plus, Search, Trash2, X, XCircle } from "lucide-react";
@@ -76,7 +77,7 @@ function RecipesPage() {
       </div>
 
       <p className="mb-3 text-sm font-medium text-muted-foreground">{rows.length === all.length ? `${all.length} recipes` : `${rows.length} of ${all.length} recipes`}</p>
-      {rows.length === 0 ? <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">No recipes match these filters.</div> :
+      {rows.length === 0 ? <EmptyState title="No recipes match these filters" description="Try a different search, or clear the filters above to see the whole recipe library." /> :
         <div className="space-y-10">{DISH_CATEGORIES.map((cat) => { const group = rows.filter((r) => recipeCategory(r) === cat); return group.length === 0 ? null : (
         <section key={cat} aria-label={`${cat} recipes`}>
         <h2 className="mb-4"><button type="button" aria-expanded={!hidden.includes(cat)} onClick={() => setHidden((h) => h.includes(cat) ? h.filter((c) => c !== cat) : [...h, cat])} className="flex items-baseline gap-2 font-display text-2xl font-semibold capitalize hover:text-primary">

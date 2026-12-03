@@ -29,10 +29,10 @@ function ResidentObservationsPage() {
   const { state } = useKitchen();
   const r = state.residents.find((resident) => resident.id === residentId);
   const back = !observation && returnObservation
-    ? <Button asChild variant="ghost" className="mb-6"><Link to="/residents/$residentId/observations" params={{ residentId }} search={{ observation: returnObservation, ...(approval ? { approval } : {}), ...(from ? { from } : {}) }}><ArrowLeft />Back to observation</Link></Button>
+    ? <Button asChild variant="ghost" size="sm" className="mb-5"><Link to="/residents/$residentId/observations" params={{ residentId }} search={{ observation: returnObservation, ...(approval ? { approval } : {}), ...(from ? { from } : {}) }}><ArrowLeft />Back to observation</Link></Button>
     : from === "observation-board"
-    ? <Button asChild variant="ghost" className="mb-6"><Link to="/" hash="observation-board"><ArrowLeft />Back to observation board</Link></Button>
-    : <Button asChild variant="ghost" className="mb-6"><Link to="/residents/$residentId" params={{ residentId }} search={approval ? { approval } : {}}><ArrowLeft />Back to profile</Link></Button>;
+    ? <Button asChild variant="ghost" size="sm" className="mb-5"><Link to="/" hash="observation-board"><ArrowLeft />Back to observation board</Link></Button>
+    : <Button asChild variant="ghost" size="sm" className="mb-5"><Link to="/residents/$residentId" params={{ residentId }} search={approval ? { approval } : {}}><ArrowLeft />Back to profile</Link></Button>;
   if (!r) return <>{back}<PageHeader eyebrow="Residents" title="Resident not found" /></>;
   return <>
     {back}

@@ -88,6 +88,9 @@ export interface ObservationVersion {
   reaction: string;
   severity: "note" | "concern";
   status: "open" | "reviewed";
+  assignee?: string;
+  dueDate?: string;
+  resolution?: string;
 }
 
 /** A reaction observed after a resident ate a specific meal. */
@@ -103,6 +106,12 @@ export interface Observation {
   status: "open" | "reviewed";
   notedAt: number;
   updatedAt?: number;
+  /** Staff member responsible for the follow-up; empty when unassigned. */
+  assignee?: string;
+  /** Date (YYYY-MM-DD) the follow-up is due; empty when not set. */
+  dueDate?: string;
+  /** What was done about a concern; a concern is resolved only once this is recorded. */
+  resolution?: string;
   history?: ObservationVersion[];
 }
 

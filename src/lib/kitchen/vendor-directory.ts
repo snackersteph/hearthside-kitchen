@@ -1,5 +1,6 @@
 import type { KitchenState, PurchaseProposal, Vendor } from "./types";
-import { historicalPurchase, vendorDestination } from "./order-display";
+import { historicalPurchase, ORDER_PROGRESS_LABEL, orderProgress, vendorDestination } from "./order-display";
+import { dateKey } from "./schedule";
 import { activeWeeklyPurchasing } from "./weekly-purchasing";
 
 export const vendorKey = (name: string) => name.trim().toLowerCase();
@@ -44,14 +45,14 @@ export function deleteVendor(state: KitchenState, id: string): KitchenState {
 }
 export interface VendorPurchase { id: string; proposal: PurchaseProposal; status: string; at?: number }
 export function vendorPurchases(state: KitchenState, reference: Date): VendorPurchase[] {
-  const entries: VendorPurchase[] = (state.orders ?? []).map((o) => ({ id: o.id, status: o.status === "received" ? "Delivered" : "Incoming", proposal: { id: o.id, kind: "purchase", agent: "inventory", vendor: o.vendor, lines: o.lines, deliveryDate: o.deliveryDate, ...(o.serviceWeekId ? { serviceWeekId: o.serviceWeekId } : {}), total: o.lines.reduce((sum, l) => sum + l.qty * (state.ingredients.find((i) => i.id === l.ingredientId)?.unitCost ?? 0), 0) } }));
+  const entries: VendorPurchase[] = (state.orders ?? []).map((o) => ({ id: o.id, status: ORDER_PROGRESS_LABEL[orderProgress(o, dateKey(reference))], proposal: { id: o.id, kind: "purchase", agent: "inventory", vendor: o.vendor, lines: o.lines, deliveryDate: o.deliveryDate, ...(o.serviceWeekId ? { serviceWeekId: o.serviceWeekId } : {}), total: o.lines.reduce((sum, l) => sum + l.qty * (state.ingredients.find((i) => i.id === l.ingredientId)?.unitCost ?? 0), 0) } }));
   for (const h of state.history) {
     const p = historicalPurchase(state, h);
     if (!p || entries.some((e) => e.id === p.id || (e.id.startsWith(`${p.id}-`) && /^\d+$/.test(e.id.slice(p.id.length + 1))))) continue;
     entries.push({ id: p.id, proposal: p, status: h.status === "approved" ? "Approved" : "Rejected", at: h.at });
   }
   for (const week of activeWeeklyPurchasing(state, reference)) for (const p of week.proposals) {
-    if (!entries.some((e) => e.id === p.id)) entries.push({ id: p.id, proposal: p, status: "Awaiting approval" });
+    if (!entries.some((e) => e.id === p.id)) entries.push({ id: p.id, proposal: p, status: ORDER_PROGRESS_LABEL["awaiting-approval"] });
   }
   return entries.sort((a, b) => (b.proposal.deliveryDate ?? "").localeCompare(a.proposal.deliveryDate ?? ""));
 }

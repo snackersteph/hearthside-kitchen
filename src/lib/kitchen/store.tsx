@@ -55,7 +55,8 @@ type Action =
   | { type: "updateResident"; resident: Resident }
   | { type: "logObservation"; observation: Observation }
   | { type: "editObservation"; id: string; serviceDate: string; meal: Meal; dishId: string; reaction: string; severity: Observation["severity"] }
-  | { type: "reviewObservation"; id: string }
+  | { type: "planObservation"; id: string; assignee: string; dueDate: string }
+  | { type: "reviewObservation"; id: string; resolution?: string }
   | { type: "markProfileUpdatesSeen" }
   | { type: "acknowledgeProfileUpdate"; id: string }
   | { type: "setStock"; id: string; stock: number }
@@ -251,10 +252,19 @@ function applyAction(s: KitchenState, a: Action, reference: Date): KitchenState 
       if (previous.serviceDate === changes.serviceDate && previous.meal === changes.meal && previous.dishId === changes.dishId && previous.reaction === changes.reaction && previous.severity === changes.severity) return s;
       return { ...s, observations: (s.observations ?? []).map((o) => o.id === a.id ? reviseObservation(o, changes, reference.getTime()) : o) };
     }
+    case "planObservation": {
+      const previous = (s.observations ?? []).find((o) => o.id === a.id && o.status === "open");
+      if (!previous) return s;
+      const assignee = a.assignee.trim().slice(0, 80);
+      const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(a.dueDate) ? a.dueDate : "";
+      if ((previous.assignee ?? "") === assignee && (previous.dueDate ?? "") === dueDate) return s;
+      return { ...s, observations: (s.observations ?? []).map((o) => o.id === a.id ? reviseObservation(o, { assignee, dueDate }, reference.getTime()) : o) };
+    }
     case "reviewObservation": {
       const previous = (s.observations ?? []).find((o) => o.id === a.id && o.status === "open");
       if (!previous) return s;
-      return { ...s, observations: (s.observations ?? []).map((o) => o.id === a.id ? reviseObservation(o, { status: "reviewed" }, reference.getTime()) : o) };
+      const resolution = a.resolution?.trim().slice(0, 1000) ?? "";
+      return { ...s, observations: (s.observations ?? []).map((o) => o.id === a.id ? reviseObservation(o, { status: "reviewed", ...(resolution ? { resolution } : {}) }, reference.getTime()) : o) };
     }
     case "markProfileUpdatesSeen": {
       if (!(s.profileUpdates ?? []).some((u) => u.review === "open")) return s;

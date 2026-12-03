@@ -32,8 +32,8 @@ function ResidentProfilePage() {
   const r = state.residents.find((resident) => resident.id === residentId);
   const { approval } = Route.useSearch();
   const back = approval
-    ? <Button asChild variant="ghost" className="mb-6"><Link to="/approvals" hash={`proposal-${approval}`}><ArrowLeft />Back to approval card</Link></Button>
-    : <Button asChild variant="ghost" className="mb-6"><Link to="/residents"><ArrowLeft />All residents</Link></Button>;
+    ? <Button asChild variant="ghost" size="sm" className="mb-5"><Link to="/approvals" hash={`proposal-${approval}`}><ArrowLeft />Back to approval card</Link></Button>
+    : <Button asChild variant="ghost" size="sm" className="mb-5"><Link to="/residents"><ArrowLeft />All residents</Link></Button>;
   if (!r) return <>{back}<PageHeader eyebrow="Residents" title="Resident not found" /></>;
   const profile = r.careProfile ?? {};
   const followUps = residentFollowUpCount(state.observations ?? [], r.id);

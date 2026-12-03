@@ -1,3 +1,4 @@
+import { FollowUpPlanText, ObservationFollowUpButton } from "@/components/kitchen/observation-follow-up";
 import { BoardReturn, boardReturnSearch } from "@/components/kitchen/board-return";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -40,20 +41,21 @@ function ProfileUpdates() {
     .sort((a, b) => b.notedAt - a.notedAt);
   return <>
     <BoardReturn />
-    {from === "residents" && <Button asChild variant="ghost" className="mb-5"><Link to="/residents"><ArrowLeft />Back to residents</Link></Button>}
+    {from === "residents" && <Button asChild variant="ghost" size="sm" className="mb-5"><Link to="/residents"><ArrowLeft />Back to residents</Link></Button>}
     {!observationIds && <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Profile update status">
       <Button aria-pressed={view === "open"} variant={view === "open" ? "default" : "outline"} onClick={() => setView("open")}>Needs acknowledgment ({(state.profileUpdates ?? []).filter((u) => u.review === "open").length})</Button>
       <Button aria-pressed={view === "seen"} variant={view === "seen" ? "default" : "outline"} onClick={() => setView("seen")}>Acknowledged</Button>
     </div>}
     {(openReactions.length > 0 || observationIds) && <section id="meal-reactions" aria-label="Meal reactions needing follow-up" className="mb-8 scroll-mt-6">
       <h2 className="mb-3 text-lg font-semibold">Meal reactions needing follow-up ({openReactions.length})</h2>
-      {!openReactions.length && <p className="flex items-center gap-2 text-success"><CircleCheck className="size-4" />All selected observations reviewed</p>}
+      {!openReactions.length && <p className="flex items-center gap-2 text-success"><CircleCheck className="size-4" />All selected follow-ups resolved</p>}
       <div className="space-y-3">{openReactions.map((o) => <article key={o.id} className="flex flex-col items-start gap-3 rounded-lg border bg-card p-4 shadow-soft">
         <div>
           <h3 className="font-semibold">{state.residents.some((r) => r.id === o.residentId) ? <Link to="/residents/$residentId" params={{ residentId: o.residentId }} className="text-primary hover:underline">{residentName(state, o.residentId)}</Link> : o.residentId}</h3>
           <p className="text-sm text-muted-foreground">{o.serviceDate} · {o.meal} · {o.reaction}</p>
+          <FollowUpPlanText observation={o} />
         </div>
-        <Button variant="outline" onClick={() => dispatch({ type: "reviewObservation", id: o.id })}><Check />Mark reviewed</Button>
+        <ObservationFollowUpButton observation={o} size="default" />
       </article>)}</div>
     </section>}
     {residentFilter && <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm">

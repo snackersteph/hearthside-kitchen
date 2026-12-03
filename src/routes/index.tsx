@@ -20,6 +20,7 @@ import { useAccountData } from "@/lib/account";
 import { recipePhoto } from "@/lib/kitchen/recipe-photos";
 import { WeeklyWorkstreams } from "@/components/kitchen/weekly-workstreams";
 import { observationStatusLabel } from "@/lib/kitchen/observations";
+import { FollowUpPlanText, ObservationFollowUpButton } from "@/components/kitchen/observation-follow-up";
 
 const CARD_ICONS = { approvals: ClipboardCheck, shortfalls: DiningOutlinedIcon, delivered: PackageCheck, incoming: Truck, profiles: UserRound } as const;
 
@@ -131,9 +132,9 @@ function CommandCenter() {
                 <p className="text-sm text-muted-foreground">Reactions reported after a resident ate a specific meal.</p>
               </div>
               <div className="flex gap-2">
-                {open.length > 0 && (
-                  <Button variant="outline" size="sm" onClick={() => open.forEach((o) => dispatch({ type: "reviewObservation", id: o.id }))}>
-                    Mark all reviewed
+                {open.some((o) => o.severity === "note") && (
+                  <Button variant="outline" size="sm" onClick={() => open.filter((o) => o.severity === "note").forEach((o) => dispatch({ type: "reviewObservation", id: o.id }))}>
+                    Mark notes reviewed
                   </Button>
                 )}
                 <Button size="sm" onClick={() => setLogging(true)}>Log a reaction</Button>
@@ -144,8 +145,8 @@ function CommandCenter() {
               <div className="flex items-center gap-3 rounded-xl border border-success/35 bg-success-soft/45 p-5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"><CircleCheck className="h-5 w-5" /></span>
                 <div>
-                  <div className="font-semibold text-success">All observations reviewed</div>
-                  <div className="text-sm text-muted-foreground">No outstanding follow-ups or notes.</div>
+                  <div className="font-semibold text-success">Nothing needs follow-up</div>
+                  <div className="text-sm text-muted-foreground">Every concern is resolved and every note reviewed. Log a reaction when staff notice something after a meal.</div>
                 </div>
               </div>
             ) : (
@@ -165,9 +166,10 @@ function CommandCenter() {
                         </div>
                         <div className="text-sm">{o.reaction}</div>
                         <div className="text-xs text-muted-foreground">{MEAL_LABEL[o.meal]} · {dishById(o.dishId).name} · served {o.serviceDate}</div>
+                        <FollowUpPlanText observation={o} />
                       </div>
                       </Link>
-                      <Button variant="outline" size="sm" onClick={() => dispatch({ type: "reviewObservation", id: o.id })}>Mark reviewed</Button>
+                      {o.severity === "concern" ? <ObservationFollowUpButton observation={o} /> : <Button variant="outline" size="sm" onClick={() => dispatch({ type: "reviewObservation", id: o.id })}>Mark reviewed</Button>}
                     </li>
                   );
                 })}
@@ -176,7 +178,7 @@ function CommandCenter() {
 
             {reviewed.length > 0 && (
               <details className="mt-3 rounded-xl border bg-card p-4 shadow-soft">
-                <summary className="cursor-pointer text-sm font-medium">Reviewed reactions ({reviewed.length})</summary>
+                <summary className="cursor-pointer text-sm font-medium">Resolved and reviewed reactions ({reviewed.length})</summary>
                 <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                   {reviewed.map((o) => (
                     <li key={o.id}><Link to="/residents/$residentId/observations" params={{ residentId: o.residentId }} search={{ from: "observation-board", observation: o.id }} className="block rounded-md hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{residentOf(o.residentId)?.name ?? o.residentId} — {o.reaction} ({MEAL_LABEL[o.meal]}, {o.serviceDate})</Link></li>

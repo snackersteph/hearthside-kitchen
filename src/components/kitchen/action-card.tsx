@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 const ACTION_STATUS = {
   approvals: "Needs approval",
   shortfalls: "Stock needed",
-  delivered: "Needs confirmation",
-  incoming: "Awaiting delivery",
+  delivered: "Awaiting delivery",
+  incoming: "Ordered",
   profiles: "Needs acknowledgment",
 } as const;
 const COMPLETE_STATUS = {
