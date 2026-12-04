@@ -52,7 +52,7 @@ function ObservationFollowUpDialog({ observation, residentName, onClose }: { obs
   }
 
   return <Dialog open onOpenChange={(next) => !next && onClose()}>
-    <DialogContent className="max-w-lg">
+    <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>Follow up · {residentName}</DialogTitle>
         <DialogDescription>{dishById(observation.dishId).name} · {observation.reaction}</DialogDescription>

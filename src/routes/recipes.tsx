@@ -47,6 +47,7 @@ function RecipesPage() {
   const [open, setOpen] = useState<Recipe | null>(null);
   const [deleting, setDeleting] = useState<Recipe | null>(null);
   const [adding, setAdding] = useState(false);
+  const clearFilters = () => { setType("all"); setMeal("all"); setCategory("all"); setStock("all"); setDiet("all"); setTexture("all"); setQuery(""); };
   const all = recipeLibrary(state);
   const q = query.trim().toLowerCase();
   const rows = all.filter((r) => (type === "all" || recipeType(r) === type) && (meal === "all" || r.meal === meal) && (diet === "all" || r.dietGroup === diet) && (texture === "all" || r.texture === texture) && (category === "all" || recipeCategory(r) === category) && (stock === "all" || recipeAvailability(r, state.ingredients, servings).status === stock)
@@ -73,11 +74,11 @@ function RecipesPage() {
             <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="available">In stock</SelectItem><SelectItem value="low">Running low</SelectItem><SelectItem value="unavailable">Missing</SelectItem></SelectContent>
           </Select>
         </label>
-        {(type !== "all" || meal !== "all" || stock !== "all" || category !== "all" || diet !== "all" || texture !== "all" || q) && <Button variant="ghost" className="self-end" onClick={() => { setType("all"); setMeal("all"); setCategory("all"); setStock("all"); setDiet("all"); setTexture("all"); setQuery(""); }}><X />Clear</Button>}
+        {(type !== "all" || meal !== "all" || stock !== "all" || category !== "all" || diet !== "all" || texture !== "all" || q) && <Button variant="ghost" className="self-end" onClick={clearFilters}><X />Clear</Button>}
       </div>
 
       <p className="mb-3 text-sm font-medium text-muted-foreground">{rows.length === all.length ? `${all.length} recipes` : `${rows.length} of ${all.length} recipes`}</p>
-      {rows.length === 0 ? <EmptyState title="No recipes match these filters" description="Try a different search, or clear the filters above to see the whole recipe library." /> :
+      {rows.length === 0 ? all.length ? <EmptyState title="No recipes match these filters" description="Your search or filters are hiding the recipe library."><Button size="sm" variant="outline" onClick={clearFilters}><X />Clear filters</Button></EmptyState> : <EmptyState title="No recipes yet" description="Add the first recipe to start your kitchen library."><Button size="sm" onClick={() => setAdding(true)}><Plus />Add recipe</Button></EmptyState> :
         <div className="space-y-10">{DISH_CATEGORIES.map((cat) => { const group = rows.filter((r) => recipeCategory(r) === cat); return group.length === 0 ? null : (
         <section key={cat} aria-label={`${cat} recipes`}>
         <h2 className="mb-4"><button type="button" aria-expanded={!hidden.includes(cat)} onClick={() => setHidden((h) => h.includes(cat) ? h.filter((c) => c !== cat) : [...h, cat])} className="flex items-baseline gap-2 font-display text-2xl font-semibold capitalize hover:text-primary">

@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { groupIncomingOrders } from "@/lib/kitchen/order-display";
+import { groupIncomingOrders, orderProgress } from "@/lib/kitchen/order-display";
 import type { PurchaseOrder } from "@/lib/kitchen/types";
 
 describe("incoming vendor order display", () => {
+  it("keeps future deliveries ordered until their expected date", () => {
+    expect(orderProgress({ status: "incoming", deliveryDate: "2026-12-05" }, "2026-12-04")).toBe("ordered");
+  });
+  it("keeps due and overdue orders awaiting delivery until explicit receipt", () => {
+    expect(orderProgress({ status: "incoming", deliveryDate: "2026-12-04" }, "2026-12-04")).toBe("awaiting-delivery");
+    expect(orderProgress({ status: "incoming", deliveryDate: "2026-12-03" }, "2026-12-04")).toBe("awaiting-delivery");
+  });
+  it("shows received only when receipt was confirmed", () => {
+    expect(orderProgress({ status: "received", deliveryDate: "2026-12-05" }, "2026-12-04")).toBe("received");
+  });
   const orders: PurchaseOrder[] = [
     { id: "1", vendor: "Valley Farms", status: "incoming", deliveryDate: "2026-11-08", lines: [{ ingredientId: "carrots", qty: 5, shortage: 0 }] },
     { id: "2", vendor: "Valley Farms", status: "incoming", deliveryDate: "2026-11-09", lines: [{ ingredientId: "milk", qty: 4, shortage: 0 }] },

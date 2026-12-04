@@ -11,3 +11,7 @@
 - [x] Standardize approval, follow-up and acknowledgment labels without changing decisions.
 - [x] Clarify observation navigation and place entry changes in a secondary menu.
 - [x] Verify populated review flows, mobile layout and existing behavior tests.
+- [ ] Verify follow-up ownership, due dates, resolution notes and shared saving.
+- [ ] Verify order stages and receipt-only stock changes.
+- [ ] Finish actionable empty states and consistent page controls.
+- [ ] Check desktop/mobile layouts, run regression tests and save all changes.

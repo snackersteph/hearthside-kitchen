@@ -8,6 +8,7 @@ import type { KitchenState } from "@/lib/kitchen/types";
 // Links need a router; the workspace only renders them, so plain anchors are enough here.
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@tanstack/react-router")>()),
+  useSearch: () => ({}),
   Link: ({ children, className }: { children: ReactNode; className?: string }) => (
     <a className={className}>{children}</a>
   ),

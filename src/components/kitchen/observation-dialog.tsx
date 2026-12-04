@@ -69,7 +69,7 @@ export function ObservationDialog({ onClose, residentId: fixedResidentId, observ
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{observation ? "Edit observation" : fixedResidentId ? "Log an observation" : "Log a meal reaction"}</DialogTitle>
           <DialogDescription>
@@ -123,7 +123,7 @@ export function ObservationDialog({ onClose, residentId: fixedResidentId, observ
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
           <Button onClick={save}>{observation ? "Save changes" : fixedResidentId ? "Log observation" : "Add to board"}</Button>
         </DialogFooter>
       </DialogContent>

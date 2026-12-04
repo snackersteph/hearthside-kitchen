@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dishById, initialState } from "@/lib/kitchen/data";
-import { observationVersions, residentFollowUpCount, residentObservations, sameDayObservations, searchObservations } from "@/lib/kitchen/observations";
+import { followUpPlan, observationVersions, residentFollowUpCount, residentObservations, sameDayObservations, searchObservations } from "@/lib/kitchen/observations";
 import { reducer } from "@/lib/kitchen/store";
 import type { Observation } from "@/lib/kitchen/types";
 
@@ -74,6 +74,36 @@ describe("resident observation history", () => {
 });
 
 describe("resident follow-up visibility", () => {
+  it("saves responsibility and due date without resolving the concern", () => {
+    const logged = reducer(initialState(), { type: "logObservation", observation: observation() }, LOGGED_AT);
+    const planned = reducer(logged, { type: "planObservation", id: "obs-history", assignee: "  Alex Morgan  ", dueDate: "2026-11-11" }, EDITED_AT);
+    const entry = planned.observations?.[0];
+    expect(entry).toMatchObject({ assignee: "Alex Morgan", dueDate: "2026-11-11", status: "open" });
+    expect(entry?.history?.[0]).toMatchObject({ status: "open", savedAt: LOGGED_AT.getTime() });
+    expect(residentFollowUpCount(planned.observations ?? [], "R001")).toBe(1);
+  });
+
+  it("records the resolution note and retains the preceding follow-up plan", () => {
+    const logged = reducer(initialState(), { type: "logObservation", observation: observation({ assignee: "Alex Morgan", dueDate: "2026-11-11" }) }, LOGGED_AT);
+    const resolved = reducer(logged, { type: "reviewObservation", id: "obs-history", resolution: "  Nursing confirmed the texture change.  " }, EDITED_AT);
+    expect(resolved.observations?.[0]).toMatchObject({ status: "reviewed", resolution: "Nursing confirmed the texture change.", assignee: "Alex Morgan" });
+    expect(resolved.observations?.[0]?.history?.[0]).toMatchObject({ status: "open", assignee: "Alex Morgan", dueDate: "2026-11-11" });
+    expect(residentFollowUpCount(resolved.observations ?? [], "R001")).toBe(0);
+  });
+
+  it("marks a plan overdue only after its due date and hides resolved plans", () => {
+    const entry = observation({ assignee: "Alex Morgan", dueDate: "2026-11-11" });
+    expect(followUpPlan(entry, "2026-11-11")?.overdue).toBe(false);
+    expect(followUpPlan(entry, "2026-11-12")?.overdue).toBe(true);
+    expect(followUpPlan({ ...entry, status: "reviewed" }, "2026-11-12")).toBeNull();
+  });
+
+  it("finds observations by responsible staff and saved resolution", () => {
+    const entries = [observation({ assignee: "Alex Morgan", resolution: "Nursing confirmed the texture change." })];
+    expect(searchObservations(entries, "Alex Morgan")).toHaveLength(1);
+    expect(searchObservations(entries, "texture change")).toHaveLength(1);
+  });
+
   it("counts only unresolved concerns for the selected resident", () => {
     const entries = [
       observation(),
