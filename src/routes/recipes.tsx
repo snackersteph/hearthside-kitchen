@@ -1,3 +1,4 @@
+import { toastWithUndo } from "@/components/kitchen/safeguards";
 import { EmptyState } from "@/components/kitchen/empty-state";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -103,11 +104,11 @@ function RecipesPage() {
         </section>); })}</div>}
 
       <RecipeDetail recipe={open} servings={servings} onClose={() => setOpen(null)} onDelete={(r) => setDeleting(r)} onEdit={(r) => { setOpen(null); setEditing(r); }} />
-      <AddRecipeDialog key={editing?.id ?? "new"} open={!!editing} initial={editing ?? undefined} onClose={() => setEditing(null)} onSave={(r) => { dispatch({ type: "editRecipe", recipe: r }); toast.success(`${r.name} updated`); setEditing(null); }} existing={all.filter((x) => x.id !== editing?.id)} />
+      <AddRecipeDialog key={editing?.id ?? "new"} open={!!editing} initial={editing ?? undefined} onClose={() => setEditing(null)} onSave={(r) => { const before = editing; dispatch({ type: "editRecipe", recipe: r }); if (before) toastWithUndo(`${r.name} updated`, () => dispatch({ type: "editRecipe", recipe: before })); else toast.success(`${r.name} updated`); setEditing(null); }} existing={all.filter((x) => x.id !== editing?.id)} />
       <AddRecipeDialog open={adding} onClose={() => setAdding(false)} onSave={(r) => { dispatch({ type: "addRecipe", recipe: r }); toast.success(`${r.name} added`); setAdding(false); }} existing={all} />
       <AlertDialog open={!!deleting} onOpenChange={(v) => !v && setDeleting(null)}>
         <AlertDialogContent>
-          <AlertDialogHeader><AlertDialogTitle>Delete {deleting?.name}?</AlertDialogTitle><AlertDialogDescription>This removes the recipe from the library. This can't be undone.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogHeader><AlertDialogTitle>Delete {deleting?.name}?</AlertDialogTitle><AlertDialogDescription>This removes the recipe from the library, so it can no longer be chosen for new menus. This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
           <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { if (deleting) { dispatch({ type: "deleteRecipe", id: deleting.id }); toast.success(`${deleting.name} deleted`); } setDeleting(null); setOpen(null); }}>Delete recipe</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

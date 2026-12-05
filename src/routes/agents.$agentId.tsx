@@ -1,3 +1,4 @@
+import { toastWithUndo } from "@/components/kitchen/safeguards";
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, Pencil } from "lucide-react";
@@ -97,7 +98,7 @@ function AgentPage() {
         </section>
       </div>
       <AgentActionHistory key={id} agent={id} />
-      {editing === "about" && <AboutDialog summary={summary} duties={duties} onClose={() => setEditing(null)} onSave={(summary, duties) => { dispatch({ type: "editAgentProfile", agent: id, summary, duties }); setEditing(null); }} />}
+      {editing === "about" && <AboutDialog summary={summary} duties={duties} onClose={() => setEditing(null)} onSave={(next, nextDuties) => { const before = { summary, duties }; dispatch({ type: "editAgentProfile", agent: id, summary: next, duties: nextDuties }); toastWithUndo("Agent description saved", () => dispatch({ type: "editAgentProfile", agent: id, ...before })); setEditing(null); }} />}
       {editing === "config" && <ConfigDialog rows={config} onClose={() => setEditing(null)} onSave={(values) => { dispatch({ type: "editAgentProfile", agent: id, config: values }); setEditing(null); }} />}
     </>
   );

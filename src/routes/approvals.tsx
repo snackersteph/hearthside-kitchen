@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/kitchen/empty-state";
+import { ConfirmDialog } from "@/components/kitchen/safeguards";
 import { BoardReturn, boardReturnSearch } from "@/components/kitchen/board-return";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -399,6 +400,7 @@ export function PurchaseDetailsDialog({ p, decision, onClose }: { p?: PurchasePr
 function Actions({ p, onModify, onApprove }: { p: Proposal; onModify: () => void; onApprove: (p: SubstitutionProposal) => void }) {
   const { state, dispatch } = useKitchen();
   const late = p.kind === "substitution" && (!p.serviceDate || !canApproveMeal(p.serviceDate));
+  const [confirmReject, setConfirmReject] = useState(false);
   const approve = () => {
     const summary = summarize(state, p, "Approved");
     if (p.kind === "substitution") { onApprove(p); return; }
@@ -414,8 +416,9 @@ function Actions({ p, onModify, onApprove }: { p: Proposal; onModify: () => void
     <div className="flex gap-2">
       {p.kind === "substitution"
         ? <Button variant="outline" size="sm" disabled={late} onClick={onModify}><X /> Reject all</Button>
-        : <><Button variant="outline" size="sm" onClick={reject}><X /> Reject</Button><Button variant="outline" size="sm" onClick={onModify}><Pencil /> Modify</Button></>}
+        : <><Button variant="outline" size="sm" onClick={() => setConfirmReject(true)}><X /> Reject</Button><Button variant="outline" size="sm" onClick={onModify}><Pencil /> Modify</Button></>}
       <ApproveButton disabled={late} reason={late ? "Past the approval deadline" : undefined} onClick={approve}>{p.kind === "substitution" ? "Approve all" : "Approve"}</ApproveButton>
+      {p.kind === "purchase" && <ConfirmDialog open={confirmReject} onOpenChange={setConfirmReject} destructive title={`Reject the ${p.vendor} order?`} description="Nothing will be ordered from this request, so its ingredients stay short for that week. The decision is saved in approval history and cannot be undone." confirmLabel="Reject order" onConfirm={reject} />}
     </div>
   );
 }

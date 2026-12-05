@@ -21,6 +21,8 @@ import { recipePhoto } from "@/lib/kitchen/recipe-photos";
 import { WeeklyWorkstreams } from "@/components/kitchen/weekly-workstreams";
 import { observationStatusLabel } from "@/lib/kitchen/observations";
 import { FollowUpPlanText, ObservationFollowUpButton } from "@/components/kitchen/observation-follow-up";
+import { ConfirmDialog } from "@/components/kitchen/safeguards";
+import { toast } from "sonner";
 
 const CARD_ICONS = { approvals: ClipboardCheck, shortfalls: DiningOutlinedIcon, delivered: PackageCheck, incoming: Truck, profiles: UserRound } as const;
 
@@ -63,6 +65,7 @@ function CommandCenter() {
   const open = openObservations(state);
   const reviewed = reviewedObservations(state);
   const [logging, setLogging] = useState(false);
+  const [reviewingNotes, setReviewingNotes] = useState(false);
   const residentOf = (id: string) => state.residents.find((r) => r.id === id);
 
   return (
@@ -133,7 +136,7 @@ function CommandCenter() {
               </div>
               <div className="flex gap-2">
                 {open.some((o) => o.severity === "note") && (
-                  <Button variant="outline" size="sm" onClick={() => open.filter((o) => o.severity === "note").forEach((o) => dispatch({ type: "reviewObservation", id: o.id }))}>
+                  <Button variant="outline" size="sm" onClick={() => setReviewingNotes(true)}>
                     Mark notes reviewed
                   </Button>
                 )}

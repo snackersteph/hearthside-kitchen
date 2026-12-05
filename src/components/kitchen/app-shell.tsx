@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { UtensilsCrossed, CalendarDays, Users, Boxes, ClipboardCheck, BookOpen, RotateCcw, Gauge, Store } from "lucide-react";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { ConfirmDialog } from "./safeguards";
 import { alternativeOverview, residentApprovalCount } from "./approval-rules";
 import { useKitchen, useWeeklyPurchasing } from "@/lib/kitchen/store";
 import { AGENTS, AgentAvatar } from "./agents";
@@ -22,6 +24,7 @@ const MOBILE_NAV = [...NAV, { to: "/dashboard", label: "Dashboard", icon: Gauge 
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, analysis, dispatch } = useKitchen();
+  const [resetting, setResetting] = useState(false);
   const mealPending = (analysis.mealReviews ?? []).filter((r) => !r.approved).length;
   const residentsToApprove = useMemo(() => residentApprovalCount(alternativeOverview(state, new Date()).flatMap((d) => d.pending)), [state]);
   const weeklyRequests = useWeeklyPurchasing().reduce((n, w) => n + w.proposals.length, 0);
@@ -32,8 +35,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     inventory: weeklyRequests,
   };
   return (
-    <div className="app-shell flex min-h-screen bg-background">
-      <aside className="app-sidebar sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
+    <div className="app-shell flex min-h-dvh bg-background">
+      <a href="#main-content" className="skip-link">Skip to main content</a>
+      <aside className="app-sidebar sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
         <div className="px-5 pb-6 pt-7">
           <div className="flex items-center gap-3">
             <img src={logo} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-md bg-card p-1" />
@@ -66,12 +70,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               <AgentAvatar agent={id} size="sm" />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-medium">{AGENTS[id].name}</div>
-                <div className="text-xs text-sidebar-foreground/55">{busy[id] ? `${busy[id]} open item${busy[id] > 1 ? "s" : ""}` : "Idle · all clear"}</div>
+                <div className="text-xs text-muted-foreground">{busy[id] ? `${busy[id]} open item${busy[id] > 1 ? "s" : ""}` : "Idle · all clear"}</div>
               </div>
               <span className={`h-2 w-2 rounded-full ${busy[id] ? "bg-sidebar-primary animate-pulse-dot" : "bg-success"}`} />
             </Link>
           ))}
-          <Button variant="ghost" size="sm" onClick={() => dispatch({ type: "reset" })} className="mt-2 gap-2 px-0 text-xs text-muted-foreground hover:text-sidebar-foreground">
+          <Button variant="ghost" size="sm" onClick={() => setResetting(true)} className="mt-2 gap-2 px-0 text-xs text-muted-foreground hover:text-sidebar-foreground">
             <RotateCcw className="h-3 w-3" /> Reset demo day
           </Button>
         </div>
@@ -79,12 +83,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <nav className="flex gap-1 overflow-x-auto border-b bg-sidebar px-3 py-2 md:hidden">
           {MOBILE_NAV.map((n) => (
-            <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === "/" }} className="whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-sidebar-foreground/75" activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground" }}>{n.label}</Link>
+            <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === "/" }} className="whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-sidebar-foreground" activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground" }}>{n.label}</Link>
           ))}
         </nav>
         <div className="mx-auto flex w-full max-w-7xl justify-end px-5 pt-5 md:px-10"><AccountMenu /></div>
-        <main className="app-main mx-auto w-full max-w-7xl flex-1 px-5 pb-8 pt-3 md:px-8 lg:px-10">{children}</main>
+        <main id="main-content" tabIndex={-1} className="app-main outline-hidden mx-auto w-full max-w-7xl flex-1 px-5 pb-8 pt-3 md:px-8 lg:px-10">{children}</main>
       </div>
+      <ConfirmDialog open={resetting} onOpenChange={setResetting} destructive title="Reset the demo day?" description="This clears every edit, approval, observation, stock change and order for everyone using this kitchen, then restores the sample data. This cannot be undone." confirmLabel="Reset demo day" onConfirm={() => { dispatch({ type: "reset" }); toast.success("Demo day reset"); }} />
     </div>
   );
 }

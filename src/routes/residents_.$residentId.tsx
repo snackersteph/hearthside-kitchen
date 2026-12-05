@@ -54,7 +54,7 @@ function ResidentProfilePage() {
             <AlertDialogTrigger asChild><Button variant="destructive"><Trash2 />Delete resident</Button></AlertDialogTrigger>
             <AlertDialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg">
               <AlertDialogHeader><AlertDialogTitle>Delete {r.name}?</AlertDialogTitle><AlertDialogDescription>This will permanently remove their profile, photo, and saved meal choices. This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-              <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction asChild><Button variant="destructive" onClick={() => { dispatch({ type: "deleteResident", id: r.id }); void navigate({ to: "/residents" }); }}><Trash2 />Delete resident</Button></AlertDialogAction></AlertDialogFooter>
+              <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction asChild><Button variant="destructive" onClick={() => { dispatch({ type: "deleteResident", id: r.id }); toast.success(`${r.name} deleted`); void navigate({ to: "/residents" }); }}><Trash2 />Delete resident</Button></AlertDialogAction></AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
         </div>

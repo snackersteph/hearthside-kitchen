@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogD
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import { toastWithUndo } from "./safeguards";
 
 export function IngredientEditDialog({ ingredient, onClose }: { ingredient?: Ingredient; onClose: () => void }) {
   const { state, dispatch } = useKitchen();
@@ -40,6 +41,6 @@ export function IngredientEditDialog({ ingredient, onClose }: { ingredient?: Ing
         </form>
       </DialogContent>
     </Dialog>
-    <AlertDialog open={confirming} onOpenChange={setConfirming}><AlertDialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg"><AlertDialogHeader><AlertDialogTitle>{ingredient ? `Save changes to ${draft.name}?` : `Add ${draft.name}?`}</AlertDialogTitle><AlertDialogDescription>{draft.stock} {draft.unit} in stock · {ingredientCategory(draft)} · {draft.vendor}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction asChild><Button onClick={() => { dispatch({ type: ingredient ? "updateIngredient" : "addIngredient", ingredient: draft }); toast.success(ingredient ? "Ingredient updated" : "Ingredient added"); onClose(); }}>Confirm save</Button></AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+    <AlertDialog open={confirming} onOpenChange={setConfirming}><AlertDialogContent className="max-w-[calc(100%-2rem)] sm:max-w-lg"><AlertDialogHeader><AlertDialogTitle>{ingredient ? `Save changes to ${draft.name}?` : `Add ${draft.name}?`}</AlertDialogTitle><AlertDialogDescription>{draft.stock} {draft.unit} in stock · {ingredientCategory(draft)} · {draft.vendor}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction asChild><Button onClick={() => { dispatch({ type: ingredient ? "updateIngredient" : "addIngredient", ingredient: draft }); if (ingredient) toastWithUndo("Ingredient updated", () => dispatch({ type: "updateIngredient", ingredient })); else toast.success("Ingredient added"); onClose(); }}>Confirm save</Button></AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </>;
 }
