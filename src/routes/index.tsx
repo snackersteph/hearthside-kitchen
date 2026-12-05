@@ -195,6 +195,7 @@ function CommandCenter() {
       </div>
 
       {logging && <ObservationDialog onClose={() => setLogging(false)} />}
+      <ConfirmDialog open={reviewingNotes} onOpenChange={setReviewingNotes} title="Mark all notes reviewed?" description={`${open.filter((o) => o.severity === "note").length} open notes will move to reviewed. Concerns that need follow-up are not affected. This cannot be undone.`} confirmLabel="Mark notes reviewed" onConfirm={() => { const notes = open.filter((o) => o.severity === "note"); notes.forEach((o) => dispatch({ type: "reviewObservation", id: o.id })); toast.success(`${notes.length} notes marked reviewed`); }} />
     </div>
   );
 }
