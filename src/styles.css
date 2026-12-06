@@ -113,11 +113,15 @@
   --border: oklch(0.905 0.008 160);
   --input: oklch(0.84 0.012 160);
   --ring: var(--primary);
-  --success: oklch(0.55 0.12 150);
+  --success: oklch(0.51 0.12 150);
   --success-foreground: oklch(0.98 0.01 85);
   --success-soft: oklch(0.93 0.05 150);
   --warning: oklch(0.7 0.14 70);
   --warning-soft: oklch(0.94 0.06 85);
+  /* Text-on-tint shades: same hues as the status colors, dark enough for 4.5:1 on their soft backgrounds. */
+  --success-ink: oklch(0.45 0.11 150);
+  --warning-ink: oklch(0.47 0.12 70);
+  --destructive-ink: oklch(0.5 0.19 28);
   --danger-soft: oklch(0.94 0.04 30);
   --action-needed: oklch(0.978 0.012 5);
   --action-complete: oklch(0.978 0.014 150);
@@ -172,6 +176,9 @@
   --success-soft: oklch(0.29 0.042 150);
   --warning: oklch(0.8 0.12 80);
   --warning-soft: oklch(0.3 0.042 85);
+  --success-ink: var(--success);
+  --warning-ink: var(--warning);
+  --destructive-ink: var(--destructive);
   --destructive: oklch(0.74 0.16 28);
   --danger-soft: oklch(0.3 0.04 28);
   --action-needed: oklch(0.25 0.016 5);
@@ -208,7 +215,7 @@
 
 .app-shell { letter-spacing: 0; font-size: 14px; line-height: 1.55; }
 .app-sidebar { border-right: 1px solid var(--sidebar-border); }
-.app-sidebar .text-muted-foreground { color: color-mix(in oklch, var(--sidebar-foreground) 65%, var(--sidebar)); }
+.app-sidebar .text-muted-foreground { color: color-mix(in oklch, var(--sidebar-foreground) 80%, var(--sidebar)); }
 .app-nav-link { position: relative; min-height: 46px; }
 .app-nav-link[data-status="active"] { font-weight: 600; background: var(--primary); color: var(--primary-foreground); }
 .app-nav-link[data-status="active"]::before {
@@ -317,6 +324,13 @@
 .inventory-view-tabs [role="tab"]:hover { color: var(--primary); }
 .ingredient-section-tabs [role="tab"] { box-shadow: none; border-radius: 6px; }
 .ingredient-section-tabs [role="tab"][aria-selected="false"] { background: var(--card); }
+
+.text-success { color: var(--success-ink); }
+.text-warning { color: var(--warning-ink); }
+.text-destructive { color: var(--destructive-ink); }
+:where(a, button, summary, [role="tab"], [role="checkbox"], [role="switch"]):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.skip-link { position: fixed; left: 12px; top: 12px; z-index: 100; padding: 8px 14px; border-radius: 8px; background: var(--primary); color: var(--primary-foreground); font-size: 14px; font-weight: 600; transform: translateY(-200%); }
+.skip-link:focus-visible { transform: translateY(0); outline-color: var(--foreground); }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse-dot { animation: none; }

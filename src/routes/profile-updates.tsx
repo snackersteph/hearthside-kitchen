@@ -40,6 +40,7 @@ function ProfileUpdates() {
     .filter((o) => o.status === "open" && o.severity === "concern" && (!residentFilter || o.residentId === residentFilter) && (!observationIds || observationIds.includes(o.id)))
     .sort((a, b) => b.notedAt - a.notedAt);
   return <>
+    <h1 className="sr-only">Profile updates and meal reactions</h1>
     <BoardReturn />
     {from === "residents" && <Button asChild variant="ghost" size="sm" className="mb-5"><Link to="/residents"><ArrowLeft />Back to residents</Link></Button>}
     {!observationIds && <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Profile update status">

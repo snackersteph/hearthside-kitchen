@@ -11,7 +11,10 @@
 - [x] Standardize approval, follow-up and acknowledgment labels without changing decisions.
 - [x] Clarify observation navigation and place entry changes in a secondary menu.
 - [x] Verify populated review flows, mobile layout and existing behavior tests.
-- [ ] Verify follow-up ownership, due dates, resolution notes and shared saving.
-- [ ] Verify order stages and receipt-only stock changes.
-- [ ] Finish actionable empty states and consistent page controls.
-- [ ] Check desktop/mobile layouts, run regression tests and save all changes.
+- [x] Verify follow-up ownership, due dates, resolution notes and shared saving.
+- [x] Verify order stages and receipt-only stock changes.
+- [x] Finish actionable empty states and consistent page controls.
+- [x] Check desktop/mobile layouts, run regression tests and save all changes.
+- [x] Add confirmations and Undo for risky changes; verify in the preview.
+- [x] Accessibility pass: readable status text, visible keyboard focus, skip link, headings; automated check clean on all main pages.
+- [ ] Inventory Agent tests (21) fail because the agent still reads shortages from a source that no longer lists them; waits on the owner's decision to rewire it to the Stock alert forecast.

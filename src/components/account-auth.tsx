@@ -39,7 +39,7 @@ export function AccountAuth() {
     finally { setBusy(false); }
   }
   return <div className="space-y-4">
-    <h2 className="text-xl font-semibold">{mode === 'signup' ? 'Create your account' : mode === 'forgot' ? 'Reset your password' : 'Welcome back'}</h2>
+    <h1 className="text-xl font-semibold">{mode === 'signup' ? 'Create your account' : mode === 'forgot' ? 'Reset your password' : 'Welcome back'}</h1>
     <form onSubmit={submit} className="space-y-4">
       {mode === 'signup' && <div className="space-y-2"><Label htmlFor="account-name">Name</Label><Input id="account-name" required maxLength={100} value={name} onChange={e => setName(e.target.value)} autoComplete="name" /></div>}
       <div className="space-y-2"><Label htmlFor="account-email">Email</Label><Input id="account-email" type="email" required maxLength={255} value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></div>

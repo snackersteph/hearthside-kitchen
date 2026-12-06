@@ -39,8 +39,8 @@ const money = (n: number) => n.toLocaleString("en-US", { style: "currency", curr
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 text-sm">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-medium">{children}</dd>
+      <span className="text-muted-foreground">{label}</span>
+      <span className="text-right font-medium">{children}</span>
     </div>
   );
 }
@@ -91,7 +91,7 @@ function Workstream({
           ))}
         </ul>
       )}
-      <dl className="space-y-1.5">{children}</dl>
+      <div className="space-y-1.5">{children}</div>
       <div className="pulse-week-action">{action}</div>
     </article>
   );
