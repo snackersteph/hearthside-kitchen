@@ -34,4 +34,3 @@
 - Resident meal history derives only from dated staff menus, resident overrides and meal observations; never present generated rotation or current dietary decisions as historical consumption.
 - Recipe library seeds from generated recipe-catalog.ts; state.recipes override by id, deletions tombstoned; g/ml convert to kg/L. Menu DISHES derive from catalog main recipes; legacy ids map via currentDishId/migrateMenuDishes; halal/vegan needs come from careProfile Diet Type.
 - Calendar week tags use calendarWeekApproval to match day-level resident decisions; workstreams and Agent Workspace retain weekStatus for weekly sign-off, so calendar labels never authorize purchasing or clear overdue work.
-- Status text on tinted backgrounds uses the `--*-ink` tokens via the `.text-success/.text-warning/.text-destructive` overrides in src/styles.css; keep soft backgrounds and hues unchanged so status colors stay recognizable while meeting 4.5:1 contrast.

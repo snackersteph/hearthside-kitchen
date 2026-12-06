@@ -1,0 +1,1 @@
+- Status text uses `--*-ink` tokens (src/styles.css) for 4.5:1 contrast; keep hues and soft backgrounds.
